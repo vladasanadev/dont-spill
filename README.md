@@ -6,6 +6,8 @@ Ten AI labs race to AGI on a beach. You supply the cooling water and get paid in
 
 Open the public game to start on the beach. Your first delivery picks your lab. The other art styles and the coastal game are under **Esc → Game options**. [Play Spill the Water](https://vladasanadev.github.io/dont-spill/)
 
+On a phone, the [frame timing test](https://vladasanadev.github.io/dont-spill/fps.html) shows FPS and the longest frame in each one-second interval while you play.
+
 For a local copy, use Node.js 22.12+ and a browser with WebGL 2. This command installs missing dependencies on the first run and opens the game.
 
 ```sh
