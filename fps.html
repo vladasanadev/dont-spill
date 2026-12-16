@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#17222a">
+  <title>Spill the Water · Frame timing</title>
+  <style>
+    html, body, iframe { width: 100%; height: 100%; margin: 0; border: 0; display: block; background: #17222a; }
+    output { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(10px, env(safe-area-inset-bottom)); z-index: 2;
+      padding: 5px 9px; border-radius: 6px; background: #142028ed; color: #e7fcff; font: 600 12px/1.4 system-ui;
+      font-variant-numeric: tabular-nums; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <iframe title="Spill the Water" src="./beach/play.html?style=balloon&amp;offline" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+  <output aria-live="off">Measuring frames…</output>
+  <script>
+    const frame = document.querySelector('iframe');
+    const meter = document.querySelector('output');
+    frame.addEventListener('load', () => {
+      const win = frame.contentWindow;
+      let previous = 0, started = 0, frames = 0, longest = 0, lastDraw = -1, phase = '';
+      function measure(now) {
+        win.requestAnimationFrame(measure);
+        const game = win.__game;
+        if (!win.__ready || !game || document.hidden) { phase = ''; return; }
+        const next = game.shop.open || game.paused ? 'Menu' : 'Game';
+        const draw = game.renderer.info.render.frame;
+        if (phase !== next) {
+          phase = next; started = previous = now; frames = longest = 0; lastDraw = draw;
+          return;
+        }
+        // Opaque mobile menus can stop the 3D renderer. Measure their UI frames.
+        if (phase === 'Menu' || draw !== lastDraw) {
+          longest = Math.max(longest, now - previous);
+          previous = now; lastDraw = draw; frames++;
+        }
+        const elapsed = now - started;
+        if (elapsed < 1000) return;
+        const fps = Math.round(1000 * frames / elapsed);
+        meter.value = phase + ' · ' + fps + ' FPS · longest ' + Math.round(Math.max(longest, now-previous)) + ' ms';
+        started = now; frames = longest = 0;
+      }
+      win.requestAnimationFrame(measure);
+    });
+  </script>
+</body>
+</html>
