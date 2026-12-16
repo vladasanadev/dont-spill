@@ -8,27 +8,18 @@
   <meta name="description" content="A multiplayer parody game: carry seawater to ten AI labs racing to AGI. Titans included." />
   <!-- the balloon look's fonts and the HUD's mono, served with the game (src/fonts: Baloo 2, Nunito, JetBrains Mono, OFL) -->
   <!-- The loading screen is styled here, not in the bundle, so its first frame is already the final look. -->
-  <style>html,body{overscroll-behavior:none;background:#06090f;margin:0}html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}#loading{z-index:50;box-sizing:border-box;color:#e6edf7;--ldf:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-family:var(--ldf);background:radial-gradient(110% 55% at 50% 118%,#1f8bf057,#0000 62%),radial-gradient(90% 70% at 50% 30%,#121b2b,#06090f 78%);place-items:center;padding:16px;transition:opacity .6s;display:grid;position:fixed;inset:0;overflow:hidden}#loading:before{content:"";opacity:.5;background:repeating-linear-gradient(#46c8ff17 0 2px,#0000 2px 14px);height:32vh;animation:7s ease-in-out infinite alternate ldTide;position:absolute;bottom:0;left:-10%;right:-10%;-webkit-mask:linear-gradient(#0000,#000 70%);mask:linear-gradient(#0000,#000 70%)}#loading .ld{width:min(560px,100%);position:relative}#loading h1{font:800 clamp(40px, 7vw, 84px)/.95 var(--ldf);letter-spacing:-.04em;text-shadow:0 0 34px #4af2a147,0 5px #0000008c,0 10px 26px #00000073;margin:0}#loading h1:after{content:"▍";color:#4af2a1;animation:1s step-end infinite ldBlink}#loading .tag{color:#4af2a1;font:600 13px var(--ldf);background:#080b12b3;border:1px solid #4af2a1;border-radius:3px;margin-top:20px;padding:3px 12px;display:inline-block}#loading .tag:before{content:"// ";color:#7c8aa0}#loading .box{background:#080b12b8;border:1px solid #7c8aa047;border-radius:8px;margin-top:30px;box-shadow:0 20px 50px #00000073}#loading .hd{font:500 11.5px var(--ldf);color:#7c8aa0;border-bottom:1px solid #7c8aa02e;justify-content:space-between;padding:7px 12px;display:flex}#loading .hd b{color:#e6edf7;font-weight:600}#loading .log{height:7.5em;font:500 13px/1.5 var(--ldf);color:#7c8aa0;flex-direction:column;justify-content:flex-end;padding:10px 12px 0;display:flex;overflow:hidden}#loading .log div{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}#loading .log div:before{content:"$ ";color:#4af2a1}#loading .log .ok:after{content:"  ok";color:#4af2a1}#loading .log .cur{color:#e6edf7}#loading .log .cur:after{content:" …";color:#ffc857}#loading .log .err{color:#ff6e7f}#loading .meter{align-items:center;gap:12px;padding:10px 12px 12px;display:flex}#loading .bar{background:repeating-linear-gradient(90deg,#7c8aa042 0 6px,#0000 6px 8px);flex:1;height:12px}#loading .bar i{background:repeating-linear-gradient(90deg,#46c8ff 0 6px,#0000 6px 8px);width:0;height:100%;display:block;box-shadow:0 0 10px #46c8ff59}#loading .pct{text-align:right;width:4ch;font:800 14px var(--ldf);color:#ffc857}#loading .tip{min-height:3em;font:500 12px/1.5 var(--ldf);color:#7c8aa0;margin-top:16px}#loading .tip:before{content:"tip: ";color:#46c8ff}#loading .tip:empty:before{content:none}@keyframes ldBlink{50%{opacity:0}}@keyframes ldTide{0%{transform:translateY(6px)}to{transform:translateY(-10px)}}@media (max-height:520px){#loading h1{font-size:clamp(30px,6vw,52px)}#loading .tag{margin-top:12px}#loading .box{margin-top:16px}#loading .log{height:4.5em}#loading .tip{display:none}}</style>
+  <link rel="stylesheet" href="./shore.css?v=ea0e74a0d3">
   <link rel="stylesheet" href="./navigation.css">
   <script src="./session.js"></script>
-  <script type="module" crossorigin src="./assets/play-BWMq2xVU.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/events-D9eCn_UO.js">
-  <link rel="modulepreload" crossorigin href="./assets/BufferGeometryUtils-B-eRaSFp.js">
-  <link rel="modulepreload" crossorigin href="./assets/terrain-DOUy9lLV.js">
-  <link rel="stylesheet" crossorigin href="./assets/play-BBhqLbvw.css">
+  <script type="module" crossorigin src="./assets/play-BWMq2xVU.js?v=ea0e74a0d3"></script>
+  <link rel="modulepreload" crossorigin href="./assets/events-D9eCn_UO.js?v=ea0e74a0d3">
+  <link rel="modulepreload" crossorigin href="./assets/BufferGeometryUtils-B-eRaSFp.js?v=ea0e74a0d3">
+  <link rel="modulepreload" crossorigin href="./assets/terrain-DOUy9lLV.js?v=ea0e74a0d3">
+  <link rel="stylesheet" crossorigin href="./assets/play-BBhqLbvw.css?v=ea0e74a0d3">
 </head>
 <body>
   <canvas id="game"></canvas>
   <div id="ui"></div>
-  <div id="loading"><div class="ld">
-    <h1>Choose<br>your lab</h1>
-    <div class="tag">The race to AGI runs on seawater</div>
-    <div class="box">
-      <div class="hd"><span>~/<b>beach</b></span><span>boot</span></div>
-      <div class="log"><div class="cur">loading the beach</div></div>
-      <div class="meter"><div class="bar"><i></i></div><span class="pct">0%</span></div>
-    </div>
-    <div class="tip"></div>
-  </div></div>
+  <div id="loading"><div class="loading-line"><span role="status">Opening the beach</span><span class="pct" aria-hidden="true">0%</span></div><div class="bar" aria-hidden="true"><i></i></div><div class="log" role="alert"></div></div>
 </body>
 </html>

@@ -1,5 +1,6 @@
 import { buildRoutes, laneAt, routeNames, traveledRoute } from './routes.js';
 import { DeliverySounds } from './delivery-sounds.js';
+import { ShoreSecrets } from './shore-secrets.js';
 import { Receipts } from './receipts.js';
 import { duration, litres } from './receipt-card.js';
 
@@ -13,6 +14,7 @@ export class DeliveryRun {
     this.active = null;
     this.animateWind = buildRoutes(game, three);
     this.sounds = new DeliverySounds(audio);
+    this.secrets = new ShoreSecrets(game, three, this.sounds);
     this.receipts = new Receipts(game);
   }
 
@@ -38,6 +40,7 @@ export class DeliveryRun {
       p = g.player;
     this.zone = laneAt(p.pos.x, p.pos.z);
     if (dt <= 0 || g.paused || g.shop.open || document.hidden) return;
+    this.secrets.update(dt);
     this.clock += dt;
     this.animateWind(this.clock < this.gustUntil, this.clock);
     const run = this.active;

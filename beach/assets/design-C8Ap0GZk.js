@@ -1,4 +1,4 @@
-import{D as e,M as t,T as n,a as r,b as i,d as a,k as o,o as s,p as c,s as l,t as u,v as d}from"./events-D9eCn_UO.js";var f=e=>`<img class="card-ic" src="cards/${e}.webp" alt="" width="40" height="40">`,p=`
+import{D as e,M as t,T as n,a as r,b as i,d as a,k as o,o as s,p as c,s as l,t as u,v as d}from"./events-D9eCn_UO.js?v=ea0e74a0d3";var f=e=>`<img class="card-ic" src="cards/${e}.webp" alt="" width="40" height="40">`,p=`
 :root { --ink:#231b2b; --soft:#6c6274; --bg:#fbf4ea; --line:rgba(35,27,43,.1); --coral:#e9826b; }
 * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font-family:Nunito,system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
 .wrap { max-width:1100px; margin:0 auto; padding:0 22px 80px; }

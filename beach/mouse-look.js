@@ -23,3 +23,23 @@ export function requestMouseLook(input) {
     input.dragLook = true;
   }
 }
+
+export function turnAround(game, pending, frameLook) {
+  if (game.paused || game.shop.open || game.chatOpen || game.cinematic.on || game.player.frozen) return;
+  // A half-turn from a downward scoop should bring the funnels back to eye level.
+  pending.yaw = frameLook.yaw = 0;
+  pending.pitch = frameLook.pitch = 0;
+  game.player.look(Math.PI, -game.player.pitch);
+}
+
+export function installFallbackPause(game) {
+  // In drag-look mode Escape never generates the native pointer-unlock event.
+  window.addEventListener('keydown', event => {
+    if (event.code !== 'Escape' || event.repeat || !game.input.dragLook || game.input.locked ||
+        game.mode !== 'play' || game.touch || game.shop.open || game.chatOpen ||
+        document.querySelector('dialog[open]')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    game.setPaused(!game.paused);
+  }, true);
+}
