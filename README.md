@@ -1,6 +1,6 @@
 # Spill the water
 
-Ten AI labs race to AGI on a beach. You supply the cooling water and get paid in tokens. The main game is **Parade Balloon**, the first-person game from the supplied Desktop export. **Coastal prototype** opens the earlier, more naturalistic industrial shoreline.
+Ten AI labs are racing to build a god. You’re the one carrying the water. Sprint down the boardwalk, dodge a towering AI titan, and check your receipt to see who got rich. The main game is **Parade Balloon**. **Coastal prototype** opens the more naturalistic industrial shoreline.
 
 ## Play locally
 
@@ -16,13 +16,13 @@ npm start
 
 Your first load fits in your hands, about half a liter. Game tokens and gear are saved in this browser. You can set the name printed on your receipts in **Settings → Receipt name**.
 
-1. Use **↑ / ↓** to walk and **← / →** to turn a full circle. Look down with the mouse or **Page Down**, then **left-click** to scoop. **Page Up** looks up. You can also use **W** for forward, **A** for left, **S** for backward and **D** for right. If the browser declines mouse capture, hold the right mouse button and drag to look.
-2. Press **U** or tap **↶ Turn** for a 180° turn toward the labs after scooping. Take the short wooden boardwalk or follow the longer green windbreak. Gusts on the boardwalk increase spillage. The sheltered path reduces leakage. Near any lab funnel, **left-click** or tap **Pour**. That lab credits your game tokens immediately. Holding **Shift** makes you faster and increases spills.
+1. Walk with the **arrow keys** or **W / A / S / D**. Hold **Shift** to run forward, sideways, or backward. Move the mouse or drag the scene to turn all the way around. You can also hold **comma / period** to turn and **Page Up / Page Down** to look up or down. Look down at the surf and **left-click** to scoop. On touch, use the left thumbstick to move, push it to its edge to sprint in any direction, and swipe with your right thumb to look.
+2. Press **U** or tap **↶ Turn** for a 180° turn toward the labs after scooping. Take the short wooden boardwalk or follow the longer green windbreak. Gusts on the boardwalk increase spillage. The sheltered path reduces leakage. Near any lab funnel, **left-click** or tap **Pour**. That lab credits your game tokens immediately. Sprinting increases spills.
 3. Press **B** or tap **Shop** and buy **Gardening Gloves → Red Party Cup → Beach Pail (5 L) → Bucket (10 L)**. Each purchase equips the larger vessel. Watch the lab race with **L**, toggle voice cameos with **V**, and use **Esc** for settings or the return link.
 
 The compact HUD shows water and game tokens. Press **L** for the race, **H** for controls, or enable **Detailed HUD** in Settings. On touch, drag the right side to look in any direction and use the left thumb to move. A tap or keypress enables audio. Turn a phone sideways for a wider field of view. The four alternate art styles run the same race and keep separate local saves. **Try multiplayer** uses the hosted world service configured in the export and can fall back to local simulation. Solo runs in the browser and needs no API key or game server.
 
-The coastal prototype has its original controls. Select **Enter your shift**, click the scene to look, hold **E** at ocean access to fill the 10-liter bucket, then hold **E** at the cooling intake to empty it.
+The coastal prototype uses the same keyboard movement and camera controls. Select **Enter your shift**, hold **E** at ocean access to fill the 10-liter bucket, then hold **E** at the cooling intake to empty it.
 
 ## Delivery receipts
 

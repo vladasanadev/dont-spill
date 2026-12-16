@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { Water } from 'three/addons/objects/Water.js';
 const clamp=THREE.MathUtils.clamp;
+const compassPoints = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 export class CoastalGame {
  constructor(host){
   this.host=host;this.keys={};this.started=false;this.paused=false;this.liters=0;this.delivered=0;this.runs=0;this.time=0;this.poured=false;this.yaw=-.19;this.pitch=-.02;this.walk=0;
@@ -128,11 +129,44 @@ export class CoastalGame {
  }
  bind(){
   const canvas=this.renderer.domElement;const enter=()=>{this.started=true;this.paused=false;document.querySelector('#intro').hidden=true;document.querySelector('#objective').style.display='block';document.querySelector('#pause').hidden=true;};
-  document.querySelector('#start').onclick=enter;document.querySelector('#resume').onclick=enter;canvas.addEventListener('click',()=>{if(this.started){enter();if(!matchMedia('(pointer:coarse)').matches)canvas.requestPointerLock?.()?.catch?.(()=>{});}});
+  document.querySelector('#start').onclick=enter;document.querySelector('#resume').onclick=enter;
+  this.compass = [...document.querySelectorAll('#compass span, #compass b')];
+  this.heading = null;
   document.addEventListener('pointerlockchange',()=>{if(this.started&&!document.pointerLockElement&&!matchMedia('(pointer:coarse)').matches){this.paused=true;this.keys={};document.querySelector('#pause').hidden=false;}});
-  document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas){this.yaw-=e.movementX*.002;this.pitch=clamp(this.pitch-e.movementY*.002,-1.15,1.05);}});
-  window.addEventListener('keydown',e=>{if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();this.keys[e.code]=true;});window.addEventListener('keyup',e=>this.keys[e.code]=false);window.addEventListener('blur',()=>this.keys={});
-  let drag;canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')drag={x:e.clientX,y:e.clientY};});canvas.addEventListener('pointermove',e=>{if(drag){this.yaw-=(e.clientX-drag.x)*.005;this.pitch=clamp(this.pitch-(e.clientY-drag.y)*.005,-1.15,1.05);drag={x:e.clientX,y:e.clientY};}});const end=()=>drag=null;canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
+  const look = (dx, dy) => { this.yaw -= dx; this.pitch = clamp(this.pitch - dy, -1.55, 1.55); };
+  document.addEventListener('mousemove', event => {
+   if (document.pointerLockElement === canvas) look(event.movementX * .002, event.movementY * .002);
+  });
+  window.addEventListener('keydown', event => {
+   if (!this.started || this.paused) return;
+   if (['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','PageUp','PageDown'].includes(event.code)) event.preventDefault();
+   this.keys[event.code] = true;
+   if (event.code === 'KeyU' && !event.repeat) { this.yaw += Math.PI; this.pitch = 0; }
+  });
+  window.addEventListener('keyup', e => this.keys[e.code] = false);
+  window.addEventListener('blur', () => this.keys = {});
+  let drag;
+  canvas.addEventListener('pointerdown', event => {
+   if (drag || !this.started || this.paused || document.pointerLockElement || ![0,2].includes(event.button)) return;
+   drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+   canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', event => {
+   if (event.pointerId !== drag?.id) return;
+   const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+   if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+   look(dx * 2 * Math.PI / canvas.clientWidth, dy * 2.5 / canvas.clientHeight);
+   drag.moved = true; drag.x = event.clientX; drag.y = event.clientY;
+  });
+  canvas.addEventListener('pointerup', event => {
+   if (event.pointerId !== drag?.id) return;
+   if (!drag.moved && event.pointerType === 'mouse' && event.button === 0) {
+    try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch {}
+   }
+   drag = null;
+  });
+  for (const name of ['lostpointercapture','pointercancel']) canvas.addEventListener(name, e => { if (e.pointerId === drag?.id) drag = null; });
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
   document.querySelectorAll('[data-key]').forEach(b=>{const key=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);this.keys[key]=true;};for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>this.keys[key]=false);});
   document.querySelector('#restart').onclick=()=>{this.liters=this.delivered=this.runs=0;this.poured=false;this.camera.position.set(-9,1.72,13);this.yaw=-.19;this.pitch=-.02;};
  }
@@ -143,8 +177,15 @@ export class CoastalGame {
  update(dt){
   this.time+=dt;this.ocean.material.uniforms.time.value+=dt*.3;
   const active=this.started&&!this.paused;let moving=false;let flow=false;let pouredNow=false;
-  if(active){this.yaw+=((this.keys.ArrowLeft?1:0)-(this.keys.ArrowRight?1:0))*dt*1.3;this.pitch=clamp(this.pitch+((this.keys.ArrowUp?1:0)-(this.keys.ArrowDown?1:0))*dt*.8,-1.15,1.05);
-   const forward=Number(!!this.keys.KeyW)-Number(!!this.keys.KeyS),side=Number(!!this.keys.KeyD)-Number(!!this.keys.KeyA);moving=!!(forward||side);const speed=3.9-this.liters*.11;const len=Math.max(1,Math.hypot(forward,side));const dx=(-Math.sin(this.yaw)*forward+Math.cos(this.yaw)*side)*speed*dt/len,dz=(-Math.cos(this.yaw)*forward-Math.sin(this.yaw)*side)*speed*dt/len;
+  if(active){
+   const k = this.keys;
+   this.yaw += (Number(!!k.Comma) - Number(!!k.Period)) * dt * 2.4;
+   this.pitch = clamp(this.pitch + (Number(!!k.PageUp) - Number(!!k.PageDown)) * dt * 1.55, -1.55, 1.55);
+   const forward = Number(!!(k.KeyW || k.ArrowUp)) - Number(!!(k.KeyS || k.ArrowDown));
+   const side = Number(!!(k.KeyD || k.ArrowRight)) - Number(!!(k.KeyA || k.ArrowLeft));
+   moving = !!(forward || side);
+   const speed = (3.9 - this.liters * .11) * (k.ShiftLeft || k.ShiftRight ? 1.55 : 1);
+   const len=Math.max(1,Math.hypot(forward,side));const dx=(-Math.sin(this.yaw)*forward+Math.cos(this.yaw)*side)*speed*dt/len,dz=(-Math.cos(this.yaw)*forward-Math.sin(this.yaw)*side)*speed*dt/len;
    const p=this.camera.position;const blocked=(x,z)=>this.obstacles.some(o=>x>o.minX-.3&&x<o.maxX+.3&&z>o.minZ-.3&&z<o.maxZ+.3);if(!blocked(p.x+dx,p.z))p.x=clamp(p.x+dx,-21,40);if(!blocked(p.x,p.z+dz))p.z=clamp(p.z+dz,-65,32);if(moving)this.walk+=dt*8;
    const nearOcean=p.x<-7&&p.x>-21&&p.z>7&&p.z<22,nearIntake=Math.hypot(p.x,p.z+30.5)<3;
    if(this.keys.KeyE&&nearOcean){this.liters=Math.min(10,this.liters+3.5*dt);flow=this.liters<10;}
@@ -153,6 +194,11 @@ export class CoastalGame {
    this.setHudText('assignment', this.liters>0?'02 / Feed the machine':'01 / Fill your bucket');this.setHudText('hint',this.liters>0?'Carry water up the coastal path. The cooling intake is in front of the facility.':'Return to ocean access at the south end of the path. Hold E to collect water.');
   }
   this.camera.rotation.set(this.pitch,this.yaw,0,'YXZ');this.camera.position.y=1.72+(moving?Math.sin(this.walk)*.022:Math.sin(this.time*1.5)*.006);
+  const heading = (Math.round(-this.yaw * 4 / Math.PI) % 8 + 8) % 8;
+  if (this.heading !== heading) {
+   this.heading = heading;
+   this.compass.forEach((label, i) => { label.textContent = compassPoints[(heading + 2 * i + 6) % 8]; });
+  }
   const targetTilt=pouredNow?-.85:0;this.bucket.rotation.z=THREE.MathUtils.lerp(this.bucket.rotation.z,targetTilt+(moving?Math.sin(this.walk*.5)*.025:0),.07);this.bucket.position.y=-.5+(moving?Math.sin(this.walk)*.012:Math.sin(this.time*1.7)*.004);
   this.bucketWater.visible=this.liters>.02;this.bucketWater.position.y=-.195+(this.liters/10)*.365;this.bucketWater.rotation.set(-Math.PI/2+(moving?Math.sin(this.walk*.7)*.035:Math.sin(this.time*2)*.006),0,Math.sin(this.time*2.5)*.01);this.stream.visible=flow;
   if (this.liters !== this.lastWater) {

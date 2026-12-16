@@ -22,7 +22,7 @@ test('a U-turn levels a downward scoop, clears old mouse motion and leaves an op
 });
 
 test('continuous keyboard look can pass a full revolution and respects the elapsed time', () => {
-  const input = { enabled: true, keys: new Set(['ArrowLeft', 'PageUp']) };
+  const input = { enabled: true, keys: new Set(['Comma', 'PageUp']) };
   for (const fps of [30, 60, 120]) {
     const look = { yaw: 0, pitch: 0 };
     for (let i = 0; i < 3 * fps; i++) keyboardLook(input, 1 / fps, look);

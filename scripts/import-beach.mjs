@@ -113,7 +113,7 @@ await edit(asset('play', '.js'), js => {
   js = js.replaceAll('<img src="${tv(', '<img decoding="async" src="${tv(');
   js = replaceOnce(js, 'this.canvas=e,addEventListener(`keydown`', 'this.canvas=e,installMouseLook(this),addEventListener(`keydown`');
   js = replaceOnce(js, '!this.locked&&this.wantsLock?this.requestLock():this.press(`primary`)',
-    '(!this.locked&&this.wantsLock&&!this.dragLook&&this.requestLock(),this.press(`primary`))');
+    'this.locked&&this.press(`primary`)');
   js = replaceOnce(js, 'let e=this.canvas.requestPointerLock?.({unadjustedMovement:!1});e&&typeof e.catch==`function`&&e.catch(()=>this.canvas.requestPointerLock?.())',
     'requestMouseLook(this)');
   js = replaceSection(js, ',bv=class{el;onStart;onHover;onPick;onTheme;', 'hide(){this.el.remove()}};async function xv(',
@@ -135,26 +135,41 @@ await edit(asset('play', '.js'), js => {
   js = replaceOnce(js, 'Walk down to the water and tap to scoop.', 'Walk into the surf, look down and tap <kbd>Scoop</kbd>.');
   js = replaceOnce(js, '<kbd>CLICK</kbd> to scoop. Your hands hold 0.5 L.', '<kbd>Left-click</kbd> to scoop. Your hands hold 0.5 L.');
   js = replaceOnce(js, 'i=this.eco.affiliated?`Walk to <b>${r}</b> behind you. ${this.touch?`Tap `+e:e}. Sprinting spills water.`:`Walk to <b>any lab logo</b> behind you. ${this.touch?`Tap `+e:e}. Sprinting spills water.`',
-    'i=`${this.touch?`Tap <kbd>Turn</kbd>`:`Press <kbd>U</kbd>`} to turn around. ${this.touch?`Tap <kbd>Pour</kbd>`:`Left-click`} at a funnel for game tokens.`');
+    'i=this.touch?`Left thumb moves · right thumb looks · tap <kbd>Turn</kbd> for the labs.`:`<kbd>Arrows</kbd> move · drag to look · <kbd>U</kbd> turns you around.`');
   js = replaceOnce(js, 'zu={Space:`jump`', 'zu={KeyU:`turnAround`,Space:`jump`');
   js = replaceOnce(js, 'wireInputHooks(){this.input.onLockChange=', 'wireInputHooks(){installFallbackPause(this);this.input.onLockChange=');
-  js = replaceOnce(js, 'this.keys.has(`KeyD`)||this.keys.has(`ArrowRight`)', 'this.keys.has(`KeyD`)');
-  js = replaceOnce(js, 'this.keys.has(`KeyA`)||this.keys.has(`ArrowLeft`)||this.keys.has(`KeyQ`)', 'this.keys.has(`KeyA`)||this.keys.has(`KeyQ`)');
+  js = replaceOnce(js, 'this.sprinting=t.sprint&&t.y>.3&&this.onGround',
+    'this.sprinting=t.sprint&&(t.x*t.x+t.y*t.y)>.09&&this.onGround');
+  js = replaceOnce(js, 'let o=a>.94&&-i>.5', 'let o=a>.94');
+  js = replaceOnce(js, 'x?(this.pos.x=_,this.pos.z=v):(this.vel.x*=.2,this.vel.z*=.2)',
+    'x?(this.pos.x=_,this.pos.z=v):slideAtShore(this,_,v,r)');
+  js = replaceOnce(js, 'behind:l.z>1,label:a', 'behind:l.z>1,bearing:waypointAngle(n-t.x,i-t.z,this.player.yaw),label:a');
+  js = replaceOnce(js, 'e.behind&&(i=n-i<n/2?-1:n+1,a=r*.62)',
+    'e.behind&&(i=n*(.5+.49*Math.cos(e.bearing)),a=r*(.5+.48*Math.sin(e.bearing)))');
+  js = replaceOnce(js, 'Math.atan2(a-r/2,i-n/2)}rad', '(e.behind?e.bearing:Math.atan2(a-r/2,i-n/2))}rad');
   js = replaceOnce(js, 'let o=n.consumeLook(),s=this.lookPend;s.yaw+=o.yaw',
     'let o=n.consumeLook(),s=this.lookPend;if(this.paused||this.shop.open||this.chatOpen){s.yaw=s.pitch=o.yaw=o.pitch=0}else{keyboardLook(n,t,o);n.wasPressed(`turnAround`)&&turnAround(this,s,o)}s.yaw+=o.yaw');
   js = replaceOnce(js, 'this.pitch=W(this.pitch+t,-1.45,1.45)', 'this.pitch=W(this.pitch+t,-1.55,1.55)');
   js = replaceSection(js, 'if(s.yaw-=u.yaw,s.pitch-=u.pitch,this.lookAccum=u,this.cinematic.on&&this.cinematic.target){',
     'else this.player.look(u.yaw,u.pitch);', 's.yaw-=u.yaw,s.pitch-=u.pitch,this.lookAccum=u,this.player.look(u.yaw,u.pitch);');
   js = replaceOnce(js, 'this.cinematic.on&&(this.camera.position.y+=ns(0,2,this.cinematic.t)*3),', '');
-  js = replaceOnce(js, 'this.input.addTouchLook((e.clientX-r)*t,(e.clientY-i)*t)', 'swipeLook(this.input,e.clientX-r,e.clientY-i,t/1.5)');
+  js = replaceSection(js, 'let m=()=>(this.charge||this.tcharge?.5:', ')*1.5,h=(e,t)=>', 'let h=(e,t)=>');
+  js = replaceOnce(js, 'let t=m();this.input.addTouchLook((e.clientX-r)*t,(e.clientY-i)*t)', 'swipeLook(this.input,e.clientX-r,e.clientY-i)');
+  js = replaceOnce(js, 'this.touch&&this.assistAim(n.tgt.pos,e,n.tgt.kind===`player`),', '');
+  js = replaceOnce(js, 'this.touch&&this.assistAim(n.f.pos,e,!1),', '');
+  js = replaceSection(js, 'assistAim(e,t,n){', 'tappedNotHeld(e){', 'tappedNotHeld(e){');
   js = replaceOnce(js, '<button class="jump" data-b="jump">JUMP</button>',
     '<button class="turn-around" data-b="turnAround" aria-label="Turn around 180 degrees">↶ Turn</button><button class="jump" data-b="jump">JUMP</button>');
   const releaseButton = '(e===`jump`||e===`shop`)&&this.input.release(e)';
   if (js.split(releaseButton).length !== 3) throw new Error('Check the touch button release handlers');
   js = js.replaceAll(releaseButton, '(e===`jump`||e===`shop`||e===`turnAround`)&&this.input.release(e)');
-  js = replaceOnce(js, '<kbd>Click</kbd>scoop / pour', '<kbd>← →</kbd>turn</span><span><kbd>Left-click</kbd>scoop / pour</span><span><kbd>U</kbd>turn around');
+  js = replaceOnce(js, '<kbd>W A S D</kbd>move', '<kbd>Arrows / WASD</kbd>move');
+  js = replaceOnce(js, '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Walk</span>', '<kbd>Arrows / WASD</kbd><span>Move in any direction</span>');
+  js = replaceOnce(js, '<kbd>Click</kbd>scoop / pour', '<kbd>Mouse / , .</kbd>look</span><span><kbd>Left-click</kbd>scoop / pour</span><span><kbd>U</kbd>turn around');
+  js = replaceOnce(js, '<kbd>Mouse</kbd><span>Look</span>', '<kbd>Mouse</kbd><span>Look freely. Drag with either mouse button if the pointer is visible.</span>');
   js = replaceOnce(js, '<kbd>Click</kbd><span>Scoop at the water, pour at a funnel',
-    '<kbd>← →</kbd><span>Turn freely. Page Up / Down looks up or down</span></div>\n    <div><kbd>U</kbd><span>Turn around 180°</span></div>\n    <div><kbd>Left-click</kbd><span>Scoop at the water, pour at a funnel');
+    '<kbd>, and .</kbd><span>Turn left or right. Page Up / Down looks up or down.</span></div>\n    <div><kbd>U</kbd><span>Turn around 180°</span></div>\n    <div><kbd>Left-click</kbd><span>Scoop at the water, pour at a funnel');
+  js = replaceOnce(js, 'Push it all the way up to sprint', 'Push to the edge in any direction to sprint');
   js = replaceOnce(js, '<kbd>Right thumb</kbd><span>Drag to look</span>',
     '<kbd>Right thumb</kbd><span>Drag to look</span></div>\n    <div><kbd>Turn</kbd><span>Turn around 180°</span>');
   js = replaceOnce(js, 'document.title=`Multiplayer Parody — ', 'document.title=`Spill the water · ');
@@ -203,7 +218,7 @@ await edit(asset('play', '.js'), js => {
   js = replaceOnce(js, 'this.deliver(n,{litres:e.grade', 'this.deliver(n,{trip:e.trip,litres:e.grade');
   js = replaceOnce(js, 'this.hud.receipt(D,ee,`${U_}+${i(x)}`,te)', 'this.hud.receipt(D,ee,`${U_}+${i(x)}`,[...this.deliveryRun.finish(t,O[e.company].name,n,r,x),...te])');
   js = replaceOnce(js, 'this.eco.reset(),this.quests.reset()', 'this.deliveryRun.receipts.clear(),this.deliveryRun.secrets.clear(),this.eco.reset(),this.quests.reset()');
-  return 'import { installMouseLook, requestMouseLook, turnAround, installFallbackPause, keyboardLook, swipeLook } from "../mouse-look.js";\n' +
+  return 'import { installMouseLook, requestMouseLook, turnAround, installFallbackPause, keyboardLook, swipeLook, slideAtShore, waypointAngle } from "../mouse-look.js";\n' +
     'import { beginBeach, prepareBeachAudio, wireReceiptName } from "../shore-title.js";\n' +
     'import { carryStatus } from "../carry-hud.js";\n' +
     'import { readModel, sampleBank, enableMeshWorkers, warmTitanModel } from "../stream-assets.js";\n' +
