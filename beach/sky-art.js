@@ -42,3 +42,14 @@ export const dreamSky = `
     }
   }
 `;
+
+export const stormSky = `
+  if (uTitanStorm > 0.003) {
+    vec2 gust = d.xz / (max(y, 0.0) + 0.22) + vec2(t * 0.016, -t * 0.009);
+    float shelf = smoothstep(-0.38, 0.42, fbm2(gust * 1.7) + 0.26 * fbm2(gust * 4.1));
+    float horizonFire = exp(-pow((y - 0.055) / 0.13, 2.0));
+    vec3 squall = mix(vec3(0.081, 0.095, 0.15), vec3(0.25, 0.20, 0.25), shelf);
+    squall += vec3(0.68, 0.25, 0.095) * horizonFire * (0.50 + 0.50 * shelf);
+    col = mix(col, squall, uTitanStorm * 0.83 * smoothstep(-0.24, -0.02, y));
+  }
+`;
