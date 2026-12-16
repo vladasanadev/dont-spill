@@ -1,0 +1,23 @@
+{
+  "name": "dont-spill",
+  "version": "1.0.0",
+  "description": "Spill the water — a satirical water delivery adventure",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "deploy": "npm run build && npx vercel deploy --prod"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  },
+  "type": "module",
+  "private": true
+}

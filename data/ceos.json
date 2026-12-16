@@ -1,0 +1,101 @@
+[
+  {
+    "name": "Jensen Huang",
+    "quote": "The more you buy, the more you save.",
+    "source_url": "https://blogs.nvidia.com/blog/computex-2024-jensen-huang/",
+    "context": "COMPUTEX keynote, June 2, 2024. Refers to accelerated computing cost savings.",
+    "quote_type": "verbatim excerpt",
+    "effect": "throw_gpu",
+    "duration": 10,
+    "effect_is_fictional": true,
+    "implemented": false
+  },
+  {
+    "name": "Jensen Huang",
+    "quote": "Accelerated computing is sustainable computing.",
+    "source_url": "https://blogs.nvidia.com/blog/computex-2024-jensen-huang/",
+    "context": "COMPUTEX keynote, June 2, 2024. Efficiency claim.",
+    "quote_type": "verbatim excerpt",
+    "effect": "bucket_weight_x2",
+    "duration": 10,
+    "effect_is_fictional": true,
+    "implemented": false
+  },
+  {
+    "name": "Sam Altman",
+    "quote": "In three words: deep learning worked.",
+    "source_url": "https://ia.samaltman.com/",
+    "context": "The Intelligence Age, September 23, 2024; written essay.",
+    "quote_type": "verbatim excerpt",
+    "effect": "fill_speed_boost",
+    "duration": 10,
+    "effect_is_fictional": true,
+    "implemented": false
+  },
+  {
+    "name": "Sam Altman",
+    "quote": "AGI will be the biggest lever ever on human willfulness",
+    "source_url": "https://blog.samaltman.com/three-observations",
+    "context": "Three Observations; verbatim excerpt from a longer sentence.",
+    "quote_type": "verbatim excerpt",
+    "effect": "bucket_weight_x2",
+    "duration": 10,
+    "effect_is_fictional": true,
+    "implemented": false
+  },
+  {
+    "name": "Dario Amodei",
+    "quote": "country of geniuses in a datacenter",
+    "source_url": "https://darioamodei.com/essay/machines-of-loving-grace",
+    "context": "Machines of Loving Grace, October 2024; describes a hypothetical future powerful AI. Short excerpt.",
+    "quote_type": "verbatim excerpt",
+    "effect": "thirst_surge",
+    "duration": 10,
+    "effect_is_fictional": true,
+    "implemented": false
+  },
+  {
+    "name": "Dario Amodei",
+    "quote": "Intelligence may be very powerful, but it isn’t magic fairy dust.",
+    "source_url": "https://darioamodei.com/essay/machines-of-loving-grace",
+    "context": "Same essay; caveat about physical limits, not a promise of instant transformation.",
+    "quote_type": "verbatim excerpt",
+    "effect": "slow_player",
+    "duration": 10,
+    "effect_is_fictional": true,
+    "implemented": false
+  },
+  {
+    "name": "Sundar Pichai",
+    "quote": "It’ll be more profound than fire or electricity.",
+    "source_url": "https://lexfridman.com/sundar-pichai-transcript",
+    "context": "Lex Fridman podcast 471, 00:15:08; discusses AI, reiterating an earlier prediction.",
+    "quote_type": "verbatim excerpt",
+    "effect": "thirst_surge",
+    "duration": 10,
+    "effect_is_fictional": true,
+    "implemented": false
+  },
+  {
+    "name": "Sam Altman",
+    "quote": "superintelligence in a few thousand days",
+    "source_url": "https://ia.samaltman.com/",
+    "context": "September 23, 2024. Fragment of a prediction explicitly qualified with “It is possible” and “it may take longer”; not a confirmed achievement.",
+    "quote_type": "verbatim fragment",
+    "effect": "thirst_surge",
+    "duration": 10,
+    "effect_is_fictional": true,
+    "implemented": false
+  },
+  {
+    "name": "Elon Musk",
+    "quote": "Am considering taking Tesla private at $420. Funding secured.",
+    "source_url": "https://www.sec.gov/files/litigation/complaints/2018/comp-pr2018-219.pdf",
+    "context": "August 7, 2018 tweet reproduced in the SEC complaint, paragraph 42. Historical corporate-finance claim, unrelated to AI or water.",
+    "quote_type": "verbatim quotation reproduced in primary regulatory filing",
+    "effect": "rent_tax",
+    "duration": 15,
+    "effect_is_fictional": true,
+    "implemented": false
+  }
+]

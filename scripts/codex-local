@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+PROJECT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+export CODEX_HOME="$PROJECT_DIR/.local/codex-nextrouter"
+unset OPENAI_API_KEY OPENAI_BASE_URL
+if [ -x "$HOME/.local/bin/codex" ]; then
+  exec "$HOME/.local/bin/codex" -C "$PROJECT_DIR" "$@"
+fi
+exec codex -C "$PROJECT_DIR" "$@"
