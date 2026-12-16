@@ -4,10 +4,13 @@
   "description": "Spill the water — a satirical water delivery adventure",
   "main": "index.js",
   "scripts": {
+    "start": "node scripts/start-game.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "deploy": "npm run build && npx vercel deploy --prod"
+    "test": "node --test",
+    "deploy": "npm run build && npx vercel deploy --prod",
+    "deploy:pages": "bash scripts/deploy-pages.sh"
   },
   "keywords": [],
   "author": "",

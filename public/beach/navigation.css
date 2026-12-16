@@ -1,0 +1,173 @@
+.join .launcher-link,
+.launcher-link {
+  display: inline-block;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85em;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  margin: 0.4em 0;
+}
+
+.launcher-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+#tokens .delivery-receipt-button,
+[data-delivery-receipt] {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 0.3em 0.55em;
+  font:
+    700 12px/1.25 system-ui,
+    sans-serif;
+  color: #173d40;
+  background: #a9ebd4;
+  border: 1px solid #49706b;
+  border-radius: 5px;
+}
+body:not(:has(.delivery-receipt-button:not([hidden]))) [data-delivery-receipt] {
+  display: none;
+}
+
+.delivery-ticket {
+  box-sizing: border-box;
+  margin: auto;
+  padding: 15px;
+  width: min(860px, 95vw);
+  max-height: 94dvh;
+  overflow: auto;
+  color: #193e40;
+  background: #fff8e8;
+  border: 2px solid #264c4e;
+  border-radius: 14px;
+  box-shadow: 0 18px 70px #071e2790;
+  font:
+    600 15px/1.45 Nunito,
+    system-ui,
+    sans-serif;
+  text-align: left;
+}
+.delivery-ticket::backdrop {
+  background: #0b202bd9;
+}
+#touch button.delivery-receipt-button {
+  position: absolute;
+  z-index: 2;
+  top: calc(61px + env(safe-area-inset-top));
+  left: calc(12px + env(safe-area-inset-left));
+  width: auto;
+  height: 36px;
+  padding: 0 11px;
+  color: #173d40;
+  background: #a9ebd4;
+  border: 1px solid #49706b;
+  border-radius: 6px;
+  font: 750 13px/1.2 system-ui, sans-serif;
+}
+#touch button.delivery-receipt-button[hidden] { display: none; }
+.ticket-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(195px, 1fr);
+  align-items: center;
+  gap: clamp(15px, 3vw, 35px);
+}
+.delivery-ticket canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.delivery-ticket section {
+  padding: 5px 12px 5px 0;
+}
+.delivery-ticket h2 {
+  color: #193e40;
+  font:
+    800 clamp(24px, 3.2vw, 36px) / 1.05 'Baloo 2',
+    system-ui,
+    sans-serif;
+  margin: 0;
+}
+.delivery-ticket p {
+  margin: 12px 0;
+}
+.delivery-ticket button,
+.delivery-ticket a {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px 14px;
+  color: #193e40;
+  background: #e6efdf;
+  border: 1px solid #80988b;
+  border-radius: 7px;
+  cursor: pointer;
+  font:
+    800 15px/1.3 Nunito,
+    system-ui,
+    sans-serif;
+  text-decoration: none;
+  text-align: center;
+}
+.delivery-ticket .ticket-save {
+  background: #ffcf66;
+  border-color: #997e44;
+}
+.delivery-ticket .ticket-close {
+  background: transparent;
+}
+.delivery-ticket .ticket-help,
+.delivery-ticket .ticket-status {
+  color: #40605b;
+  font-size: 13px;
+}
+.delivery-ticket .ticket-status:empty,
+.delivery-ticket [hidden],
+#tokens .delivery-receipt-button[hidden] {
+  display: none;
+}
+.delivery-ticket :focus-visible {
+  outline: 3px solid #187c85;
+  outline-offset: 2px;
+}
+.delivery-ticket button:disabled {
+  opacity: 0.55;
+}
+@media (max-width: 610px) and (orientation: portrait) {
+  .ticket-layout {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .delivery-ticket canvas {
+    max-height: 45dvh;
+    width: auto;
+    max-width: 100%;
+    justify-self: center;
+  }
+  .delivery-ticket section {
+    padding: 0 3px;
+  }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .delivery-ticket {
+    padding: 8px 12px;
+  }
+  .delivery-ticket canvas {
+    max-height: 78dvh;
+    width: auto;
+    max-width: 100%;
+    justify-self: center;
+  }
+  .delivery-ticket p,
+  .delivery-ticket button,
+  .delivery-ticket a {
+    margin: 5px 0;
+  }
+  .delivery-ticket button,
+  .delivery-ticket a {
+    padding: 6px 10px;
+  }
+}

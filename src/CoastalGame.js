@@ -12,11 +12,58 @@ export class CoastalGame {
   const sun=new THREE.DirectionalLight(0xffe5b2,3.5);sun.position.set(-55,35,-70);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,far:180});sun.shadow.bias=-.0004;this.scene.add(sun);
   const sky=new Sky();sky.scale.setScalar(500);const u=sky.material.uniforms;u.turbidity.value=5;u.rayleigh.value=2;u.mieCoefficient.value=.005;u.mieDirectionalG.value=.8;this.sunPosition=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(81),THREE.MathUtils.degToRad(220));u.sunPosition.value.copy(this.sunPosition);this.scene.add(sky);
   const pmrem=new THREE.PMREMGenerator(this.renderer);const envScene=new THREE.Scene();envScene.add(sky.clone());this.environment=pmrem.fromScene(envScene,.03);this.scene.environment=this.environment.texture;pmrem.dispose();
-  this.landscape();this.facility();this.makeBucket();this.bind();this.resize=()=>{this.camera.aspect=innerWidth/innerHeight;this.camera.updateProjectionMatrix();this.renderer.setSize(innerWidth,innerHeight);};window.addEventListener('resize',this.resize);
-  this.last=performance.now();this.renderer.setAnimationLoop(now=>{const dt=Math.min((now-this.last)/1000,.05);this.last=now;this.update(dt);this.renderer.render(this.scene,this.camera);});
+  this.boxShapes = new Map();
+  this.landscape();this.facility();
+  const cube = new THREE.BoxGeometry(1, 1, 1);
+  for (const [material, transforms] of this.boxShapes) this.instance(cube, material, transforms, true, true);
+  this.boxShapes.clear();
+  // The sun and every shadow caster are stationary. Water reflections reuse the same shadow map.
+  this.renderer.shadowMap.autoUpdate = false;
+  this.renderer.shadowMap.needsUpdate = true;
+  this.makeBucket();
+  this.hud = Object.fromEntries(['prompt','assignment','hint','water','water-bar','delivered','runs'].map(id => [id, document.getElementById(id)]));
+  this.hud.water.replaceChildren(document.createTextNode('0.0 '), Object.assign(document.createElement('small'), { textContent: '/ 10 L' }));
+  this.waterValue = this.hud.water.firstChild;
+  this.lastWater = -1;
+  this.renderer.domElement.addEventListener('webglcontextrestored', () => { this.renderer.shadowMap.needsUpdate = true; });
+  this.bind();this.resize=()=>{this.camera.aspect=innerWidth/innerHeight;this.camera.updateProjectionMatrix();this.renderer.setSize(innerWidth,innerHeight);};window.addEventListener('resize',this.resize);
+  this.ready = this.startRendering();
+ }
+ async startRendering() {
+  // Compile against the actual coastal lighting and draw the reflection pass
+  // before enabling movement. The opening screen remains interactive to paint.
+  const start = document.getElementById('start');
+  await this.renderer.compileAsync(this.scene, this.camera);
+  this.update(0);
+  this.renderer.render(this.scene, this.camera);
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  this.host.dataset.ready = 'true';
+  start.disabled = false;
+  start.firstChild.textContent = 'ENTER YOUR SHIFT ';
+  this.last = performance.now();
+  this.renderer.setAnimationLoop(now => {
+   const dt = Math.min((now - this.last) / 1000, .05);
+   this.last = now;
+   if (document.hidden) return;
+   this.update(dt);
+   this.renderer.render(this.scene, this.camera);
+  });
  }
  material(color,roughness=.8,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness});}
- box(w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;this.scene.add(m);return m;}
+ instance(geometry, material, matrices, casts, receives) {
+  if (!matrices.length) return;
+  const mesh = new THREE.InstancedMesh(geometry, material, matrices.length);
+  matrices.forEach((matrix, index) => mesh.setMatrixAt(index, matrix));
+  mesh.castShadow = casts;
+  mesh.receiveShadow = receives;
+  mesh.computeBoundingSphere();
+  this.scene.add(mesh);
+ }
+ box(w,h,d,mat,x,y,z) {
+  let parts = this.boxShapes.get(mat);
+  if (!parts) this.boxShapes.set(mat, parts = []);
+  parts.push(new THREE.Matrix4().makeScale(w,h,d).setPosition(x,y,z));
+ }
  texture(kind){const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const c=canvas.getContext('2d');c.fillStyle=kind==='dirt'?'#95836b':'#586047';c.fillRect(0,0,512,512);let seed=19;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<28000;i++){let v=Math.floor(50+rnd()*150);c.fillStyle=`rgba(${v+20},${v+10},${v},${rnd()*.3})`;const sz=rnd()*3+.3;c.fillRect(rnd()*512,rnd()*512,sz,sz);}const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(kind==='dirt'?3:30,kind==='dirt'?20:30);t.anisotropy=Math.min(8,this.renderer.capabilities.getMaxAnisotropy());return t;}
  landscape(){
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(350,450),new THREE.MeshStandardMaterial({map:this.texture('grass'),roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(155,-.1,-100);ground.receiveShadow=true;this.scene.add(ground);
@@ -25,9 +72,33 @@ export class CoastalGame {
   const bytes=new Uint8Array(128*128*4);for(let i=0;i<bytes.length;i+=4){const x=(i/4)%128,y=Math.floor(i/4/128);bytes[i]=128+Math.sin(x*.4+y*.7)*60;bytes[i+1]=128+Math.cos(x*.7-y*.3)*60;bytes[i+2]=230;bytes[i+3]=255;}const normals=new THREE.DataTexture(bytes,128,128);normals.needsUpdate=true;normals.wrapS=normals.wrapT=THREE.RepeatWrapping;
   this.ocean=new Water(new THREE.PlaneGeometry(700,900),{textureWidth:512,textureHeight:512,waterNormals:normals,sunDirection:this.sunPosition.clone().normalize(),sunColor:0xffedcc,waterColor:0x294e4b,distortionScale:2.8,fog:true});this.ocean.rotation.x=-Math.PI/2;this.ocean.position.set(-372,-.25,-150);this.scene.add(this.ocean);
   const stone=this.material('#78796a');let seed=812;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
-  for(let i=0;i<150;i++){const x=i<55?-20+rand()*7:9+rand()*100,z=rand()*170-130;const rock=new THREE.Mesh(new THREE.IcosahedronGeometry(.25+rand()*1.4,2),stone);rock.scale.set(1+rand(),.4+rand()*.6,1);rock.position.set(x,.05,z);rock.rotation.set(rand(),rand()*6,rand());rock.castShadow=true;rock.receiveShadow=true;this.scene.add(rock);}
-  const trunkMat=this.material('#534b3d'),leafMats=['#344b40','#425544','#53604a'].map(c=>this.material(c));
-  for(let i=0;i<95;i++){const x=15+rand()*120,z=30-rand()*190;if(x<25&&z<-22&&z>-65)continue;const height=5+rand()*10;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.15,.34,height,7),trunkMat);trunk.position.set(x,height/2,z);trunk.castShadow=true;this.scene.add(trunk);for(let j=0;j<3;j++){const tree=new THREE.Mesh(new THREE.ConeGeometry(height*.22*(1-j*.18),height*.5,9),leafMats[i%3]);tree.position.set(x,height*.53+j*height*.19,z);tree.castShadow=true;this.scene.add(tree);}}
+  const rocks = [], trunks = [], foliage = [[], [], []];
+  const transform = new THREE.Object3D();
+  for (let i=0; i<150; i++) {
+   const x = i<55 ? -20+rand()*7 : 9+rand()*100, z = rand()*170-130;
+   const radius = .25+rand()*1.4;
+   transform.scale.set(radius*(1+rand()), radius*(.4+rand()*.6), radius);
+   transform.position.set(x,.05,z);
+   transform.rotation.set(rand(),rand()*6,rand());
+   transform.updateMatrix();
+   rocks.push(transform.matrix.clone());
+  }
+  this.instance(new THREE.IcosahedronGeometry(1,2), stone, rocks, true, true);
+  const trunkMat = this.material('#534b3d');
+  const leafMats = ['#344b40','#425544','#53604a'].map(c=>this.material(c));
+  for (let i=0; i<95; i++) {
+   const x = 15+rand()*120, z = 30-rand()*190;
+   if (x<25 && z<-22 && z>-65) continue;
+   const height = 5+rand()*10;
+   trunks.push(new THREE.Matrix4().makeScale(1,height,1).setPosition(x,height/2,z));
+   for (let j=0; j<3; j++) {
+    const width = height*.22*(1-j*.18);
+    foliage[i%3].push(new THREE.Matrix4().makeScale(width,height*.5,width).setPosition(x,height*.53+j*height*.19,z));
+   }
+  }
+  this.instance(new THREE.CylinderGeometry(.15,.34,1,7), trunkMat, trunks, true, false);
+  const crown = new THREE.ConeGeometry(1,1,9);
+  foliage.forEach((matrices,i) => this.instance(crown,leafMats[i],matrices,true,false));
   const grassMat=this.material('#777c54');const bladeGeo=new THREE.ConeGeometry(.06,.55,3);const blades=new THREE.InstancedMesh(bladeGeo,grassMat,2200);const dummy=new THREE.Object3D();for(let i=0;i<2200;i++){let x=-12+rand()*45,z=rand()*115-70;if(x>-9&&x<3){x+=16;}dummy.position.set(x,.2,z);dummy.rotation.set(rand()*.3,rand()*6,rand()*.3);dummy.scale.setScalar(.4+rand());dummy.updateMatrix();blades.setMatrixAt(i,dummy.matrix);}this.scene.add(blades);
   // Long low ridgelines keep the distant coast from ending at a flat horizon.
   const mountainMat=this.material('#6c7b72');for(let i=0;i<18;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(30+rand()*30,25+rand()*45,7),mountainMat);m.position.set(i*35-180,0,-240-rand()*40);m.scale.z=.6;this.scene.add(m);}
@@ -38,7 +109,8 @@ export class CoastalGame {
  facility(){
   const concrete=this.material('#c3c3b6'),metal=this.material('#6e817a',.35,.65),dark=this.material('#172b2b',.4,.5),glass=new THREE.MeshPhysicalMaterial({color:'#274e51',roughness:.15,metalness:.4});
   this.box(27,.45,18,concrete,4,.12,-43);this.box(25,7,15,concrete,4,3.7,-44);this.box(25.6,.3,15.6,metal,4,7.4,-44);this.box(23,3.8,.15,glass,4,4.4,-36.4);
-  for(let x=-7;x<17;x+=1.65){this.box(.11,4,.22,metal,x,4.4,-36.2);for(let j=0;j<4;j++){this.box(.9,.07,.25,this.material(j%2?'#91a7a0':'#bdd6b7',.5,.2),x+.75,3+j*.7,-36);}}
+  const panelLights = ['#bdd6b7','#91a7a0'].map(color => this.material(color,.5,.2));
+  for(let x=-7;x<17;x+=1.65){this.box(.11,4,.22,metal,x,4.4,-36.2);for(let j=0;j<4;j++){this.box(.9,.07,.25,panelLights[j%2],x+.75,3+j*.7,-36);}}
   for(let x=-4;x<16;x+=5){this.box(3,1.4,3,metal,x,8.25,-44);const fan=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,.15,32),dark);fan.position.set(x,9,-44);this.scene.add(fan);}
   const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,6,20),metal);pipe.rotation.z=Math.PI/2;pipe.position.set(-3,1,-33);this.scene.add(pipe);this.box(1.6,1.3,1.3,metal,0,.7,-32);this.box(1.2,.1,.9,dark,0,1.4,-31.8);this.box(1.1,.05,.8,this.material('#81a7a1',.12,.3),0,1.45,-31.8);
   const lightMat=new THREE.MeshBasicMaterial({color:'#cbeaab'});this.box(23,.05,.2,lightMat,4,6.5,-36.1);const labelCanvas=document.createElement('canvas');labelCanvas.width=1024;labelCanvas.height=128;const ctx=labelCanvas.getContext('2d');ctx.fillStyle='#233c37';ctx.fillRect(0,0,1024,128);ctx.fillStyle='#dbe8cb';ctx.font='40px monospace';ctx.fillText('NIMBUS  /  INTELLIGENCE FACTORY',45,78);const label=new THREE.Mesh(new THREE.PlaneGeometry(14,1.75),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(labelCanvas)}));label.position.set(4,2,-36.2);this.scene.add(label);
@@ -64,6 +136,10 @@ export class CoastalGame {
   document.querySelectorAll('[data-key]').forEach(b=>{const key=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);this.keys[key]=true;};for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>this.keys[key]=false);});
   document.querySelector('#restart').onclick=()=>{this.liters=this.delivered=this.runs=0;this.poured=false;this.camera.position.set(-9,1.72,13);this.yaw=-.19;this.pitch=-.02;};
  }
+ setHudText(id, text) {
+  const node = this.hud[id];
+  if (node.textContent !== text) node.textContent = text;
+ }
  update(dt){
   this.time+=dt;this.ocean.material.uniforms.time.value+=dt*.3;
   const active=this.started&&!this.paused;let moving=false;let flow=false;let pouredNow=false;
@@ -73,12 +149,18 @@ export class CoastalGame {
    const nearOcean=p.x<-7&&p.x>-21&&p.z>7&&p.z<22,nearIntake=Math.hypot(p.x,p.z+30.5)<3;
    if(this.keys.KeyE&&nearOcean){this.liters=Math.min(10,this.liters+3.5*dt);flow=this.liters<10;}
    if(this.keys.KeyE&&nearIntake&&this.liters>0){const amount=Math.min(this.liters,4.5*dt);this.liters=Math.max(0,this.liters-amount);this.delivered+=amount;this.poured=true;flow=true;pouredNow=true;if(this.liters<.00001){this.liters=0;this.runs++;this.poured=false;}}
-   document.querySelector('#prompt').textContent=nearOcean?(this.liters>=10?'Bucket full · Follow the path to the cooling intake':'HOLD E · Collect ocean water'):nearIntake?(this.liters>0?'HOLD E · Pour into cooling intake':'Empty bucket · Return to the ocean'):this.liters>0?'Follow the path · Data center ahead':'Return to the shore · Ocean access behind you';
-   document.querySelector('#assignment').textContent=this.liters>0?'02 / Feed the machine':'01 / Fill your bucket';document.querySelector('#hint').textContent=this.liters>0?'Carry water up the coastal path. The cooling intake is in front of the facility.':'Return to ocean access at the south end of the path. Hold E to collect water.';
+   this.setHudText('prompt',nearOcean?(this.liters>=10?'Bucket full · Follow the path to the cooling intake':'HOLD E · Collect ocean water'):nearIntake?(this.liters>0?'HOLD E · Pour into cooling intake':'Empty bucket · Return to the ocean'):this.liters>0?'Follow the path · Data center ahead':'Return to the shore · Ocean access behind you');
+   this.setHudText('assignment', this.liters>0?'02 / Feed the machine':'01 / Fill your bucket');this.setHudText('hint',this.liters>0?'Carry water up the coastal path. The cooling intake is in front of the facility.':'Return to ocean access at the south end of the path. Hold E to collect water.');
   }
   this.camera.rotation.set(this.pitch,this.yaw,0,'YXZ');this.camera.position.y=1.72+(moving?Math.sin(this.walk)*.022:Math.sin(this.time*1.5)*.006);
   const targetTilt=pouredNow?-.85:0;this.bucket.rotation.z=THREE.MathUtils.lerp(this.bucket.rotation.z,targetTilt+(moving?Math.sin(this.walk*.5)*.025:0),.07);this.bucket.position.y=-.5+(moving?Math.sin(this.walk)*.012:Math.sin(this.time*1.7)*.004);
   this.bucketWater.visible=this.liters>.02;this.bucketWater.position.y=-.195+(this.liters/10)*.365;this.bucketWater.rotation.set(-Math.PI/2+(moving?Math.sin(this.walk*.7)*.035:Math.sin(this.time*2)*.006),0,Math.sin(this.time*2.5)*.01);this.stream.visible=flow;
-  document.querySelector('#water').innerHTML=this.liters.toFixed(1)+' <small>/ 10 L</small>';document.querySelector('#water-bar').style.width=this.liters*10+'%';document.querySelector('#delivered').textContent=this.delivered.toFixed(1)+' L';document.querySelector('#runs').textContent=String(this.runs).padStart(2,'0');
+  if (this.liters !== this.lastWater) {
+   this.waterValue.data = this.liters.toFixed(1) + ' ';
+   this.hud['water-bar'].style.width = this.liters*10+'%';
+   this.lastWater = this.liters;
+  }
+  this.setHudText('delivered', this.delivered.toFixed(1)+' L');
+  this.setHudText('runs', String(this.runs).padStart(2,'0'));
  }
 }

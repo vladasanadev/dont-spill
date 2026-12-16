@@ -1,76 +1,64 @@
 # Spill the water
 
-A first-person browser delivery adventure about the physical cost of the AI boom. Carry ocean water to a coastal data center. The machines get smarter; you get another trip.
+Ten AI labs race to AGI on a beach. You supply the cooling water and get paid in tokens. The main game is **Parade Balloon**, the first-person game from the supplied Desktop export. **Coastal prototype** opens the earlier, more naturalistic industrial shoreline.
 
-## Run
+## Play locally
 
-Requires Node.js 22.12+ and a browser with WebGL 2.
+Open the public game to start on the beach. Your first delivery picks your lab. The other art styles and the coastal game are under **Esc → Game options**. [Play Spill the Water](https://vladasanadev.github.io/dont-spill/)
+
+For a local copy, use Node.js 22.12+ and a browser with WebGL 2. This command installs missing dependencies on the first run and opens the game.
 
 ```sh
-npm ci
-npm run dev
+npm start
 ```
 
-Open the URL printed by Vite and select **Enter your shift**. WASD moves; click the scene to capture the mouse for looking around. Arrow keys also turn/look. Escape releases mouse capture and pauses; Continue resumes. Touch controls move and interact; dragging the scene looks around.
+Your first load fits in your hands, about half a liter. Game tokens and gear are saved in this browser. You can set the name printed on your receipts in **Settings → Receipt name**.
 
-You start at ocean access. Hold **E** to fill your 10-liter bucket. Follow the coastal path to the facility, approach the cooling intake, then hold **E** to pour. A fuller bucket slows you down. The water surface and carried bucket move as you walk. New Shift resets the run.
+1. Use **↑ / ↓** to walk and **← / →** to turn a full circle. Look down with the mouse or **Page Down**, then **left-click** to scoop. **Page Up** looks up. You can also use **W** for forward, **A** for left, **S** for backward and **D** for right. If the browser declines mouse capture, hold the right mouse button and drag to look.
+2. Press **U** or tap **↶ Turn** for a 180° turn toward the labs after scooping. Take the short wooden boardwalk or follow the longer green windbreak. Gusts on the boardwalk increase spillage. The sheltered path reduces leakage. Near any lab funnel, **left-click** or tap **Pour**. That lab credits your game tokens immediately. Holding **Shift** makes you faster and increases spills.
+3. Press **B** or tap **Shop** and buy **Gardening Gloves → Red Party Cup → Beach Pail (5 L) → Bucket (10 L)**. Each purchase equips the larger vessel. Watch the lab race with **L**, toggle voice cameos with **V**, and use **Esc** for settings or the return link.
 
-## Visual implementation
+The compact HUD shows water and game tokens. Press **L** for the race, **H** for controls, or enable **Detailed HUD** in Settings. On touch, drag the right side to look in any direction and use the left thumb to move. A tap or keypress enables audio. Turn a phone sideways for a wider field of view. The four alternate art styles run the same race and keep separate local saves. **Try multiplayer** uses the hosted world service configured in the export and can fall back to local simulation. Solo runs in the browser and needs no API key or game server.
 
-Three.js + Vite, with a first-person camera, a visible metal bucket and arm, procedural terrain textures, reflective animated water, atmospheric sky and haze, environment lighting, soft shadows, coastal rocks and forest, and an industrial cooling facility. Assets are generated in code; there are no external model or texture downloads. Google Fonts is optional and has local font fallbacks. This is a polished procedural 3D prototype, not a photoreal asset production.
+The coastal prototype has its original controls. Select **Enter your shift**, click the scene to look, hold **E** at ocean access to fill the 10-liter bucket, then hold **E** at the cooling intake to empty it.
 
-The gameplay remains the delivery MVP. CEO interruptions, thirst/game over, evolving AI, high scores, and physical water loss remain future work. No stretch features are included.
+## Delivery receipts
 
-## Build / deploy
+After a delivery, press **I**, tap **Receipt** on touch, or choose **Last receipt** in Settings. The card shows the route you actually walked, active carry time, liters scooped and delivered, percentage kept, and the exact token payout. First finishes and personal bests are tracked locally for each route and vessel. The satirical shareholder windfall uses a fictional $1,000 per game token.
+
+**Save PNG** exports a square image. **Post on X** opens a draft with your score and a public play link. Attach the saved PNG in the composer. On devices with file sharing, **Share image…** can send the PNG directly to an installed app. The latest receipt survives a reload in the same browser and art style.
+
+The boardwalk has wooden footfalls and audible gusts. Carrying water adds a slosh, and each delivery plays a short payout chime. Master and sound-effect volume in **Esc → Settings** control these cues.
+
+During a titan attack the sky darkens, giant figures loom over the labs, and moving horns, footsteps and impacts play through the sound-effects mixer. You keep control of the camera.
+
+The beach, boardwalk and sheltered path have different musical phrases. The **Music** slider controls them. Two hidden encounters reward players who pause and look closely at the sky and the sheltered path.
+
+## How the game is put together
+
+| Part | What it does |
+| --- | --- |
+| Three.js and WebGL 2 | Draw the first-person hands, shoreline, funnels and titans. Each art style supplies its own lighting, materials and interface theme. The coastal prototype also uses Three.js and has its own editable scene in `src/CoastalGame.js`. |
+| GLB models, Meshopt and Basis/KTX2 | GLB files hold 3D geometry, rigs and materials. The loader decodes compressed geometry and textures in the browser. The balloon art includes lower-detail model variants. |
+| Browser audio, HTML and CSS | Web Audio mixes recorded splashes and footsteps with procedural sounds and music. The HUD, shop and subtitles are HTML. The 101 voice clips have speaker, context and source fields in `public/beach/voices/manifest.json`. Sound-effect credits ship in `public/beach/sfx/CREDITS.md`. |
+| JavaScript simulation and browser storage | The simulation runs the lab race, prices, upgrades and world events locally in solo mode. Browser localStorage keeps tokens, purchases and tutorial progress for each art style. The optional online client uses WebSocket. |
+| Vite | Builds both games and packages the beach models with lossless compression for static hosting. The compiled beach game loads only when a player opens it. |
+
+`index.html` is the direct beach entry. `launcher.html` and `src/launcher.css` provide the optional game selector. `public/beach/` contains the imported playable client and its assets. The original beach scene source, authoring files and multiplayer server source were absent from the export. Use the original source project for substantial gameplay changes. `data/ceos.json` remains the earlier research collection. The imported game uses its own voice manifest and event data.
+
+To import another compatible export, run the following from the repository root. The script copies the art, audio and compiled client, adjusts site-relative resource paths and connects the in-game menus to the launcher. It checks the expected integration points before modifying the site.
+
+```sh
+node scripts/import-beach.mjs /path/to/build
+```
+
+## Build and deploy
 
 ```sh
 npm run build
 npm run preview
 ```
 
-The static output is `dist/`. Netlify: build `npm run build`, publish `dist`. Vercel: `npm run deploy` builds and invokes its production deploy CLI (requires your Vercel account). Relative asset paths support hosting under a GitHub Pages subdirectory too. No backend or API key is required to play.
+Publish the contents of `dist/`. The same output works at a domain root or a project path such as `/dont-spill/`. On Netlify, set the build command to `npm run build` and publish directory to `dist`. The existing `npm run deploy` script builds and invokes Vercel's production deployment using your Vercel account.
 
-## Quote research
-
-`data/ceos.json` contains nine short sourced CEO excerpts with context and source links. Proposed game effects are explicitly fictional and are not implemented yet. Unverified sample quotes were omitted.
-
-## Local coding credentials
-
-## Run Codex locally
-
-From this project directory:
-
-```sh
-./scripts/codex-local
-```
-
-The launcher uses the installed Codex CLI and this project's
-`.local/codex-nextrouter/` directory for configuration and authentication.
-The OpenDev event API key is stored in `.local/codex-nextrouter/auth.json`,
-which is excluded from Git and readable only by your macOS user.
-Codex connects to `https://api.openai-next.com/v1` using `gpt-6.2-sol`.
-Your existing desktop Codex configuration is preserved. The earlier OpenAI
-configuration remains in `.local/codex/`.
-
-Check the installation and saved sign-in without making a model request:
-
-```sh
-./scripts/codex-local --version
-./scripts/codex-local login status
-```
-
-Model requests use the NextRouter event key and its allocated credits.
-
-## NextRouter event credits
-
-The [Vibe Jam event](https://credits.next-router.org/events/event-jqzjk7)
-granted $200 in event credits. The `vibejam` key has a $100 usage limit;
-the other $100 remains unallocated. Allocation reserves a spending limit;
-usage is deducted as model requests complete.
-
-The event page shows an expiration of **December 16, 2026 at 20:30**
-(Asia/Shanghai). Check the event page for any extension or balance changes.
-These credits are separate from OpenAI API billing.
-
-See the [NextRouter guide](https://credits.next-router.org/guide/cli/codex)
-and [credit FAQ](https://credits.next-router.org/guide/faq).
+The public playtest uses GitHub Pages. To publish an update, run `npm run deploy:pages` with Git push access to `origin`. This builds and pushes the static game to `gh-pages`. Pages serves the root of that branch. [Public playtest](https://vladasanadev.github.io/dont-spill/)

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#112c39">
+    <meta name="description" content="Carry seawater to ten thirsty AI labs in a first-person browser game.">
+    <title>Spill the water</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%230c7167' d='M24 2C22 9 8 23 8 32a16 16 0 0 0 32 0C40 23 26 9 24 2Z'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/beach/type.css">
+    <link rel="stylesheet" href="./src/launcher.css">
+  </head>
+  <body>
+    <header class="mast">
+      <a class="wordmark" href="./"><span class="drop" aria-hidden="true"></span>Spill the water</a>
+      <nav aria-label="Game navigation">
+        <a href="#looks">Art styles</a>
+        <a href="./coastal.html">Coastal prototype</a>
+      </nav>
+    </header>
+    <main>
+      <section class="cover" aria-labelledby="game-title">
+        <img class="cover-art" src="/beach/hub/balloon.jpg" width="1280" height="720" fetchpriority="high" alt="A colossal inflatable CEO towers over palm trees and the beachside AI labs.">
+        <div class="cover-copy">
+          <p class="edition">Parade Balloon edition</p>
+          <h1 id="game-title">Spill the<br><em>water.</em></h1>
+          <p class="premise">Ten AI labs are racing to build god. You’re the one carrying the seawater.</p>
+          <div class="actions">
+            <a class="play" href="./beach/play.html?style=balloon&amp;offline"><span aria-hidden="true">▶</span> Play solo</a>
+            <a class="online" href="./beach/play.html?style=balloon&amp;online&amp;nostats">Try multiplayer <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+      <section class="controls" aria-label="Parade Balloon controls">
+        <div><kbd>W A S D</kbd> <span>Move <small>or ↑ forward, ↓ back</small></span></div>
+        <div><kbd>Mouse</kbd> Look <span>· <kbd>← →</kbd> Turn</span></div>
+        <div><kbd>Left-click</kbd> Scoop at sea, pour for game tokens</div>
+        <div><kbd>Shift</kbd> Sprint and spill</div>
+        <div><kbd>B</kbd> Buy upgrades</div>
+      </section>
+      <section id="looks" aria-labelledby="looks-title">
+        <div class="section-heading"><h2 id="looks-title">Pick another look</h2><p>Same beach race, four other art styles.</p></div>
+        <div class="looks-grid">
+          <a class="look" href="./beach/play.html?style=pastel&amp;offline"><img src="/beach/hub/pastel.jpg" alt="" width="1280" height="720" loading="lazy"><span>Sunbaked Pastel <i aria-hidden="true">↗</i></span></a>
+          <a class="look" href="./beach/play.html?style=painterly&amp;offline"><img src="/beach/hub/painterly.jpg" alt="" width="1280" height="720" loading="lazy"><span>Painted Meadow <i aria-hidden="true">↗</i></span></a>
+          <a class="look" href="./beach/play.html?style=chibi&amp;offline"><img src="/beach/hub/chibi.jpg" alt="" width="1280" height="720" loading="lazy"><span>Chibi Broadcast <i aria-hidden="true">↗</i></span></a>
+          <a class="look" href="./beach/play.html?style=clay&amp;offline"><img src="/beach/hub/clay.jpg" alt="" width="1280" height="720" loading="lazy"><span>Claymation Diorama <i aria-hidden="true">↗</i></span></a>
+        </div>
+      </section>
+    </main>
+    <footer><p>A first-person satire of the AI boom.</p><a href="./beach/design.html">Game design notes <span aria-hidden="true">↗</span></a></footer>
+  </body>
+</html>
