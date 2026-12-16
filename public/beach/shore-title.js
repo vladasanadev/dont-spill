@@ -1,5 +1,23 @@
 const detailKey = 'dont-spill.detailed-hud';
 
+// Opening the audio device can take hundreds of milliseconds on a cold
+// browser. Build the silent mixer while the world loads. Safari can still
+// require a tap to resume this context.
+export function prepareBeachAudio(audio) {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context || audio.ctx || audio.prepared) return;
+  let context;
+  try {
+    context = new Context({ latencyHint: 'interactive' });
+    audio.attach(context);
+    audio.prepared = context;
+  } catch {
+    context?.close().catch(() => {});
+  } finally {
+    audio.ctx = null;
+  }
+}
+
 export function beginBeach(game, audio) {
   let detailed = false;
   try { detailed = localStorage.getItem(detailKey) === '1'; } catch {}

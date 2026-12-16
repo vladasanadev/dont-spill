@@ -83,6 +83,9 @@ await edit(asset('play', '.js'), js => {
   js = replaceOnce(js, 'setTranscoderPath(`/basis/`)', 'setTranscoderPath(`./basis/`)');
   js = replaceOnce(js, '=`/models/`', '=`./models/`');
   js = replaceOnce(js, 'cp.loadAsync(`${up}${e}.glb`)', 'readModel(cp,`${up}${e}.glb`)');
+  js = replaceOnce(js, 'this.scene.add(o),await this.compileAhead(15e3)', 'this.scene.add(o),prepareBeachAudio(Y),await this.compileAhead(15e3)');
+  js = replaceOnce(js, 'try{this.live=new e({latencyHint:`interactive`})}catch{return}this.attach(this.live),this.loadAll()',
+    'try{this.live=this.prepared||new e({latencyHint:`interactive`})}catch{return}this.prepared?(this.ctx=this.live,this.prepared=null,this.musicEng.auto=!0,this.setVolumes(this.vol)):this.attach(this.live),this.loadAll()');
   // Meshopt's worker path produces the same vertex/index buffers and leaves
   // animation input responsive while a large actor is being decoded.
   js = replaceOnce(js, 'pp=!0,sp.detectSupport(e),dp()', 'pp=!0,enableMeshWorkers(op),sp.detectSupport(e),dp()');
@@ -201,7 +204,7 @@ await edit(asset('play', '.js'), js => {
   js = replaceOnce(js, 'this.hud.receipt(D,ee,`${U_}+${i(x)}`,te)', 'this.hud.receipt(D,ee,`${U_}+${i(x)}`,[...this.deliveryRun.finish(t,O[e.company].name,n,r,x),...te])');
   js = replaceOnce(js, 'this.eco.reset(),this.quests.reset()', 'this.deliveryRun.receipts.clear(),this.deliveryRun.secrets.clear(),this.eco.reset(),this.quests.reset()');
   return 'import { installMouseLook, requestMouseLook, turnAround, installFallbackPause, keyboardLook, swipeLook } from "../mouse-look.js";\n' +
-    'import { beginBeach, wireReceiptName } from "../shore-title.js";\n' +
+    'import { beginBeach, prepareBeachAudio, wireReceiptName } from "../shore-title.js";\n' +
     'import { carryStatus } from "../carry-hud.js";\n' +
     'import { readModel, sampleBank, enableMeshWorkers, warmTitanModel } from "../stream-assets.js";\n' +
     'import { TitanDisaster, titanScale, titanStorm } from "../titan-disaster.js";\n' +
