@@ -31,6 +31,50 @@ export function enableMeshWorkers(decoder) {
   try { decoder.useWorkers(Math.min(2, Math.max(1, (navigator.hardwareConcurrency || 2) - 1))); } catch {}
 }
 
+// Yield after the browser has presented a frame. Each synchronous render pass
+// temporarily borrows the camera, then restores it before gameplay resumes.
+const afterPaint = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
+
+export async function warmTitanModel(game, model, compileShadows, waitForPrograms) {
+  const { renderer, camera, scene, post } = game;
+  const firstProgram = renderer.info.programs?.length || 0;
+  function withTarget(target, work) {
+    const previous = renderer.getRenderTarget(), layers = camera.layers.mask;
+    try {
+      camera.layers.enableAll();
+      renderer.setRenderTarget(target);
+      return work();
+    } finally {
+      renderer.setRenderTarget(previous);
+      camera.layers.mask = layers;
+    }
+  }
+  const lighting = withTarget(game.warmRt, () => renderer.compileAsync(model, camera, scene));
+  if (post.nrt) {
+    await afterPaint();
+    withTarget(post.nrt, () => post.compileNormals(model, camera, scene));
+  }
+  await afterPaint();
+  withTarget(renderer.getRenderTarget(), () => compileShadows(renderer, model, scene, camera));
+  await lighting;
+  await waitForPrograms(renderer, firstProgram);
+  const maps = new Set();
+  model.traverse(node => {
+    if (!node.material) return;
+    for (const material of [].concat(node.material)) {
+      for (const value of Object.values(material)) if (value?.isTexture) maps.add(value);
+    }
+  });
+  let until = performance.now() + 3;
+  for (const map of maps) {
+    renderer.initTexture(map);
+    if (performance.now() >= until) {
+      await afterPaint();
+      until = performance.now() + 3;
+    }
+  }
+}
+
 // Decode a few shoreline cues first. Other sound families start loading as
 // gameplay requests them, on the same mixer with the original recordings.
 export function sampleBank(audio, groups, loops) {

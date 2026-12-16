@@ -149,3 +149,14 @@ body.hud-compact #touch button.turn-around { min-width: 54px; height: 38px; font
 }
 body.hud-compact #ui .hud-tr.expanded,
 body.hud-compact #ui #demo.open { opacity: 1 !important; visibility: visible !important; }
+#loading { pointer-events: none; }
+body.gmyw.hud-compact #ui #titancard .t0 {
+  display: inline; padding: 0; border: 0; background: none;
+  font: 750 11px/1.4 Nunito, system-ui; letter-spacing: .05em; color: #ffbc93;
+}
+body.gmyw.hud-compact #ui #titancard .t0::before { content: none; }
+body.gmyw.hud-compact #ui #titancard .t1 {
+  display: inline; margin-inline-start: 7px; letter-spacing: normal; text-transform: none;
+  font: 800 clamp(15px, 1.6vw, 20px)/1.4 Nunito, system-ui; color: white; text-shadow: none;
+}
+body.hud-compact:has(#titancard.show) :is(.featpop, .coinfly) { visibility: hidden; }

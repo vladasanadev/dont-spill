@@ -86,6 +86,7 @@ await edit(asset('play', '.js'), js => {
   // Meshopt's worker path produces the same vertex/index buffers and leaves
   // animation input responsive while a large actor is being decoded.
   js = replaceOnce(js, 'pp=!0,sp.detectSupport(e),dp()', 'pp=!0,enableMeshWorkers(op),sp.detectSupport(e),dp()');
+  js = replaceOnce(js, 'installAssetWarmer(){wp(async e=>{let t=this.renderer;', 'installAssetWarmer(){wp(async e=>{if(e.userData.titanSurface)return warmTitanModel(this,e,Cv,xv);let t=this.renderer;');
   js = replaceOnce(js, 'async load(){let e;try{e=await yp(this.id)}', 'async load(){let extras=this.opts.extraClips?yp(`${this.id}__2`).catch(()=>null):null;let e;try{e=await yp(this.id)}');
   js = replaceOnce(js, 'if(this.opts.extraClips)try{let e=await yp(`${this.id}__2`);r.push(...e.animations)}catch{}if(await Tp(n),',
     'if(extras){let e=await extras;e&&r.push(...e.animations)}if(window.__game?.disaster.prepareModel(this.root,n),await Tp(n),');
@@ -202,7 +203,7 @@ await edit(asset('play', '.js'), js => {
   return 'import { installMouseLook, requestMouseLook, turnAround, installFallbackPause, keyboardLook, swipeLook } from "../mouse-look.js";\n' +
     'import { beginBeach, wireReceiptName } from "../shore-title.js";\n' +
     'import { carryStatus } from "../carry-hud.js";\n' +
-    'import { readModel, sampleBank, enableMeshWorkers } from "../stream-assets.js";\n' +
+    'import { readModel, sampleBank, enableMeshWorkers, warmTitanModel } from "../stream-assets.js";\n' +
     'import { TitanDisaster, titanScale, titanStorm } from "../titan-disaster.js";\n' +
     'import { playShorePhrase } from "../shore-music.js";\n' +
     'import { DeliveryRun } from "../delivery-run.js";\n' + js;

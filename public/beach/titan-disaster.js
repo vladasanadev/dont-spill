@@ -50,6 +50,7 @@ export class TitanDisaster {
       for (const state of this.actors.values()) {
         if (node === state.actor.root) {
           this.shadeMeshes(state, model);
+          model.userData.titanSurface = true;
           return;
         }
       }
