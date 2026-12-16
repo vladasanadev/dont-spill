@@ -1,10 +1,12 @@
 # Spill the water
 
+[Play in your browser](https://vladasanadev.github.io/dont-spill/) · [Watch the one-minute gameplay video](https://github.com/vladasanadev/dont-spill/releases/tag/gameplay-v1)
+
 Ten AI labs are racing to build a god. You’re the one carrying the water. Sprint down the boardwalk, dodge a towering AI titan, and check your receipt to see who got rich. The main game is **Parade Balloon**. **Coastal prototype** opens the more naturalistic industrial shoreline.
 
 ## Play locally
 
-Open the public game to start on the beach. Your first delivery picks your lab. The other art styles and the coastal game are under **Esc → Game options**. [Play Spill the Water](https://vladasanadev.github.io/dont-spill/)
+Open the public game to start on the beach. Your first delivery picks your lab. The other art styles and the coastal game are under **Esc → Game options**.
 
 On a phone, the [frame timing test](https://vladasanadev.github.io/dont-spill/fps.html) shows FPS and the longest frame in each one-second interval while you play.
 
